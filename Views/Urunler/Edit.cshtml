@@ -1,0 +1,43 @@
+@model StokTakip.Models.Urun
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+}
+
+<h3>Ürün Düzenle</h3>
+
+<form asp-action="Edit" method="post" class="mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="KategoriId" class="form-label">Kategori</label>
+        <select asp-for="KategoriId" class="form-select" asp-items='(SelectList)ViewData["KategoriId"]'></select>
+        <span asp-validation-for="KategoriId" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="Fiyat" class="form-label"></label>
+            <input asp-for="Fiyat" class="form-control" />
+            <span asp-validation-for="Fiyat" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="StokMiktari" class="form-label">Stok</label>
+            <input asp-for="StokMiktari" class="form-control" />
+            <span asp-validation-for="StokMiktari" class="text-danger"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Geri</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

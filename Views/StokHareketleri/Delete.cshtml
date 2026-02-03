@@ -1,0 +1,24 @@
+@model StokTakip.Models.StokHareket
+@{
+    ViewData["Title"] = "Stok Hareketi Sil";
+}
+
+<h3>Stok Hareketi Sil</h3>
+
+<form asp-action="Delete" method="post" class="mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="alert alert-warning">
+        <div>Silmek istediğin hareket:</div>
+        <div class="mt-2">
+            <div>Tarih: <strong>@Model.Tarih.ToString("dd.MM.yyyy HH:mm")</strong></div>
+            <div>Ürün: <strong>@Model.Urun?.Ad</strong></div>
+            <div>Tip: <strong>@Model.Tip</strong></div>
+            <div>Miktar: <strong>@Model.Miktar</strong></div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

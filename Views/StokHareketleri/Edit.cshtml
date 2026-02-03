@@ -1,0 +1,51 @@
+@model StokTakip.Models.StokHareket
+@{
+    ViewData["Title"] = "Stok Hareketi Düzenle";
+}
+
+<h3>Stok Hareketi Düzenle</h3>
+
+<form asp-action="Edit" method="post" class="mt-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="UrunId" class="form-label">Ürün</label>
+        <select asp-for="UrunId" class="form-select" asp-items='(SelectList)ViewData["UrunId"]'></select>
+        <span asp-validation-for="UrunId" class="text-danger"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <label asp-for="Tip" class="form-label"></label>
+            <select asp-for="Tip" class="form-select">
+                <option value="Giris">Giriş</option>
+                <option value="Cikis">Çıkış</option>
+            </select>
+            <span asp-validation-for="Tip" class="text-danger"></span>
+        </div>
+        <div class="col-md-3 mb-3">
+            <label asp-for="Miktar" class="form-label"></label>
+            <input asp-for="Miktar" class="form-control" />
+            <span asp-validation-for="Miktar" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="Tarih" class="form-label"></label>
+            <input asp-for="Tarih" class="form-control" type="datetime-local" value="@Model.Tarih.ToString("yyyy-MM-ddTHH:mm")" />
+            <span asp-validation-for="Tarih" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Aciklama" class="form-label"></label>
+        <input asp-for="Aciklama" class="form-control" />
+        <span asp-validation-for="Aciklama" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">Geri</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

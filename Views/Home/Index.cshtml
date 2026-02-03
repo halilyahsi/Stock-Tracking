@@ -1,0 +1,151 @@
+﻿@{
+    ViewData["Title"] = "Anasayfa";
+    var dusukStokUrunler = ViewBag.DusukStokUrunler as List<StokTakip.Models.Urun> ?? new List<StokTakip.Models.Urun>();
+    var sonHareketler = ViewBag.SonHareketler as List<StokTakip.Models.StokHareket> ?? new List<StokTakip.Models.StokHareket>();
+    var tumUrunler = ViewBag.TumUrunler as List<StokTakip.Models.Urun> ?? new List<StokTakip.Models.Urun>();
+    var enCokSatanlar = ViewBag.EnCokSatanlar as IEnumerable<dynamic> ?? new List<dynamic>();
+    var kategoriDagilimi = ViewBag.KategoriDagilimi as IEnumerable<dynamic> ?? new List<dynamic>();
+}
+
+<h3 class="mb-4">Stok Takip Sistemi</h3>
+
+<div class="row mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-1">Kategori</h6>
+                <p class="card-text display-6 mb-0">@ViewBag.ToplamKategori</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-1">Urun</h6>
+                <p class="card-text display-6 mb-0">@ViewBag.ToplamUrun</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-1">Toplam Stok</h6>
+                <p class="card-text display-6 mb-0">@ViewBag.ToplamStok</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-white mb-3" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="card-body py-3">
+                <h6 class="card-title mb-1">Bugun</h6>
+                <p class="card-text display-6 mb-0">@ViewBag.BugunkuHareket</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Hizli Islemler</div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="StokHareketleri" asp-action="Create" class="btn btn-success">+ Stok Girisi</a>
+            <a asp-controller="StokHareketleri" asp-action="Create" class="btn btn-danger">- Stok Cikisi</a>
+            <a asp-controller="Urunler" asp-action="Create" class="btn btn-primary">+ Yeni Urun</a>
+            <a asp-controller="Kategoriler" asp-action="Create" class="btn btn-secondary">+ Yeni Kategori</a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card mb-2">
+            <div class="card-header py-1" style="font-size:0.85rem;">En Cok Satan</div>
+            <div class="card-body p-2">
+                <canvas id="chartSatanlar" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-2">
+            <div class="card-header py-1" style="font-size:0.85rem;">Kategori Dagilimi</div>
+            <div class="card-body p-2">
+                <canvas id="chartKategoriler" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Hizli Islem</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Urun</th>
+                    <th class="d-none d-md-table-cell">Kategori</th>
+                    <th class="text-end">Stok</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var urun in tumUrunler)
+            {
+                <tr>
+                    <td>@urun.Ad</td>
+                    <td class="d-none d-md-table-cell">@urun.Kategori?.Ad</td>
+                    <td class="text-end">@urun.StokMiktari</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-success" asp-controller="StokHareketleri" asp-action="Create" asp-route-urunId="@urun.Id" asp-route-tip="Giris">+</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-controller="StokHareketleri" asp-action="Create" asp-route-urunId="@urun.Id" asp-route-tip="Cikis">-</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var satanlarLabels = [@Html.Raw(string.Join(",", enCokSatanlar.Select(x => "\"" + x.Ad + "\"")))];
+    var satanlarData = [@Html.Raw(string.Join(",", enCokSatanlar.Select(x => x.ToplamCikis.ToString())))];
+
+    new Chart(document.getElementById('chartSatanlar'), {
+        type: 'bar',
+        data: {
+            labels: satanlarLabels,
+            datasets: [{
+                label: 'Satis Miktari',
+                data: satanlarData,
+                backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { color: '#a0aec0' } }, x: { ticks: { color: '#a0aec0' } } }
+        }
+    });
+
+    var kategoriLabels = [@Html.Raw(string.Join(",", kategoriDagilimi.Select(x => "\"" + x.Ad + "\"")))];
+    var kategoriData = [@Html.Raw(string.Join(",", kategoriDagilimi.Select(x => x.UrunSayisi.ToString())))];
+
+    new Chart(document.getElementById('chartKategoriler'), {
+        type: 'doughnut',
+        data: {
+            labels: kategoriLabels,
+            datasets: [{
+                data: kategoriData,
+                backgroundColor: ['#667eea', '#11998e', '#f093fb', '#4facfe', '#f5576c']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { color: '#a0aec0' } } }
+        }
+    });
+</script>
+}
